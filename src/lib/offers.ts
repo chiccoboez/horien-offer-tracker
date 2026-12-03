@@ -18,6 +18,7 @@ export const normalizeStatus = (status: string): OfferStatus => {
 };
 export type OfferStatus = (typeof STATUSES)[number];
 export type BatteryLine = { model: string; quantity: number };
+export type ProjectFile = { name: string; url: string };
 
 export type Offer = {
   id: string;
@@ -28,6 +29,7 @@ export type Offer = {
   created_at: string;
   offer_date: string;
   po_date: string | null;
+  po_number: string | null;
   customer_name: string;
   end_customer_name: string;
   battery_models: BatteryLine[];
@@ -37,10 +39,31 @@ export type Offer = {
   region: string;
   status: OfferStatus;
   pdf_url: string | null;
+  project_files: ProjectFile[];
   exclude_from_metrics: boolean;
   validity_date: string | null;
 };
 export type OfferInput = Omit<Offer, "id" | "created_at">;
+
+export function readProjectFiles(value: unknown): ProjectFile[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return [];
+    const row = entry as Record<string, unknown>;
+    return typeof row.name === "string" && row.name && typeof row.url === "string" && row.url
+      ? [{ name: row.name, url: row.url }]
+      : [];
+  });
+}
+
+/** The PO number is stored only while the offer is ordered. */
+export const poNumberForStatus = (status: OfferStatus, poNumber: string | null) => status === "Ordinato" ? poNumber?.trim() || null : null;
+
+export function offerMatchesSearch(offer: Offer, search: string) {
+  const query = search.trim().toLowerCase();
+  return !query || [offer.customer_name, offer.end_customer_name, offer.country, offer.offer_name, offer.project_name, offer.po_number ?? ""]
+    .some((field) => field.toLowerCase().includes(query));
+}
 
 export const offersQuery = queryOptions({
   queryKey: ["offers"],
@@ -51,6 +74,7 @@ export const offersQuery = queryOptions({
       ...o,
       total_amount: Number(o.total_amount),
       status: normalizeStatus(o.status),
+      project_files: readProjectFiles(o.project_files),
       battery_models: ((Array.isArray(o.battery_models) ? o.battery_models : []) as BatteryLine[]).map((b) => ({ ...b, model: normalizeBatteryModel(b.model) })),
     })) as Offer[];
   },
@@ -165,10 +189,10 @@ export async function openPdf(path: string) {
 }
 
 export function toCsv(offers: Offer[]) {
-  const head = ["offer_name", "project_name", "offer_type", "offer_date", "po_date", "customer_name", "end_customer_name", "battery_models", "total_amount", "country", "region", "status", "notes", "validity_date", "exclude_from_metrics"];
+  const head = ["offer_name", "project_name", "offer_type", "offer_date", "po_date", "po_number", "customer_name", "end_customer_name", "battery_models", "total_amount", "country", "region", "status", "notes", "validity_date", "exclude_from_metrics"];
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const rows = offers.map((o) =>
-    [o.offer_name, o.project_name, o.offer_type, o.offer_date, o.po_date, o.customer_name, o.end_customer_name,
+    [o.offer_name, o.project_name, o.offer_type, o.offer_date, o.po_date, o.po_number, o.customer_name, o.end_customer_name,
       o.battery_models.map((b) => `${b.model} x${b.quantity}`).join("; "),
       o.total_amount, o.country, o.region, o.status, o.notes, o.validity_date, o.exclude_from_metrics ? "si" : "no"].map(esc).join(","),
   );

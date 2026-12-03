@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { BATTERY_MODELS, OFFER_TYPES, STATUSES, dashboardOffers, dashboardPeriod, groupByPeriod, hasProjectName, isFollowUpDue, metrics, normalizeBatteryModel, normalizeStatus, totalQty, type Offer } from "./offers";
+import { BATTERY_MODELS, OFFER_TYPES, STATUSES, dashboardOffers, dashboardPeriod, groupByPeriod, hasProjectName, isFollowUpDue, metrics, normalizeBatteryModel, normalizeStatus, offerMatchesSearch, poNumberForStatus, totalQty, type Offer } from "./offers";
 
 const now = new Date("2026-11-14T12:00:00Z");
 const offer = (changes: Partial<Offer> = {}): Offer => ({
   id: "one", offer_name: "Offer", project_name: "Project", offer_type: "budgetary", is_alert_dismissed: false,
-  created_at: "2026-11-01T12:00:00Z", offer_date: "2026-11-01", po_date: null,
+  created_at: "2026-11-01T12:00:00Z", offer_date: "2026-11-01", po_date: null, po_number: null,
   customer_name: "", end_customer_name: "", battery_models: [{ model: "24UP160", quantity: 3 }],
-  total_amount: 100, notes: "", country: "", region: "", status: "Offerta inviata", pdf_url: null, exclude_from_metrics: false, validity_date: null, ...changes,
+  total_amount: 100, notes: "", country: "", region: "", status: "Offerta inviata", pdf_url: null, project_files: [], exclude_from_metrics: false, validity_date: null, ...changes,
 });
 describe("offer rules", () => {
   it("filters current week from Monday through Sunday using offer_date", () => {

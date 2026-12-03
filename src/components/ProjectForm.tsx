@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AttachmentInput } from "@/components/AttachmentInput";
+import { SubmittedOffersEditor } from "@/components/SubmittedOffersEditor";
 import { uploadAttachment } from "@/lib/attachments";
 import { PROJECT_STATUSES, saveProject, type Project, type ProjectInput } from "@/lib/projects";
 
@@ -18,9 +19,9 @@ export function ProjectForm({ project, onDone }: { project?: Project; onDone: ()
     start_date: project.start_date, project_name: project.project_name, end_customer_name: project.end_customer_name,
     involved_companies: [...project.involved_companies], country: project.country, specifications_text: project.specifications_text,
     specifications_file_url: project.specifications_file_url, specifications_file_name: project.specifications_file_name,
-    notes: project.notes, status: project.status, winning_company: project.winning_company,
+    notes: project.notes, status: project.status, winning_company: project.winning_company, submitted_offers: [...project.submitted_offers],
   } : { start_date: format(new Date(), "yyyy-MM-dd"), project_name: "", end_customer_name: "", involved_companies: [""], country: "",
-    specifications_text: "", specifications_file_url: null, specifications_file_name: null, notes: "", status: "FEED", winning_company: null });
+    specifications_text: "", specifications_file_url: null, specifications_file_name: null, notes: "", status: "FEED", winning_company: null, submitted_offers: [] });
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const set = <K extends keyof ProjectInput>(key: K, value: ProjectInput[K]) => setV((p) => ({ ...p, [key]: value }));
@@ -37,6 +38,7 @@ export function ProjectForm({ project, onDone }: { project?: Project; onDone: ()
     } catch { toast.error("Salvataggio non riuscito. Controlla anche l'allegato, se presente."); }
     finally { setSaving(false); }
   }
+  const companies = v.involved_companies.map((name) => name.trim()).filter(Boolean);
   return <form onSubmit={submit} className="space-y-4">
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="space-y-1.5"><Label htmlFor="project-name">Nome progetto *</Label><Input id="project-name" required value={v.project_name} onChange={(e) => set("project_name", e.target.value)} /></div>
@@ -50,6 +52,7 @@ export function ProjectForm({ project, onDone }: { project?: Project; onDone: ()
       {v.involved_companies.map((name, i) => <div key={i} className="flex gap-2"><Input aria-label={`Azienda coinvolta ${i + 1}`} value={name} onChange={(e) => set("involved_companies", v.involved_companies.map((n, j) => i === j ? e.target.value : n))} /><Button type="button" variant="ghost" size="icon" title="Rimuovi azienda" aria-label={`Rimuovi azienda ${i + 1}`} onClick={() => set("involved_companies", v.involved_companies.filter((_, j) => i !== j))}><Trash2 className="h-4 w-4" /></Button></div>)}
       <Button type="button" variant="outline" size="sm" onClick={() => set("involved_companies", [...v.involved_companies, ""])}><Plus className="h-4 w-4" />Aggiungi azienda</Button>
     </div>
+    <SubmittedOffersEditor offers={v.submitted_offers} companies={companies} onChange={(offers) => set("submitted_offers", offers)} />
     <div className="space-y-1.5"><Label htmlFor="project-specifications">Specifiche</Label><Textarea id="project-specifications" rows={4} value={v.specifications_text} onChange={(e) => set("specifications_text", e.target.value)} /></div>
     <AttachmentInput id="project-attachment" file={file} existingName={v.specifications_file_name} onFile={setFile} onRemove={() => { setFile(null); setV((p) => ({ ...p, specifications_file_url: null, specifications_file_name: null })); }} />
     <div className="space-y-1.5"><Label htmlFor="project-notes">Note</Label><Textarea id="project-notes" rows={3} value={v.notes} onChange={(e) => set("notes", e.target.value)} /></div>

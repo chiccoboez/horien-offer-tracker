@@ -7,22 +7,25 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CustomerPicker } from "@/components/CustomerPicker";
+import { ProjectFilesInput } from "@/components/ProjectFilesInput";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BATTERY_MODELS, STATUSES, OFFER_TYPES, hasProjectName, uploadPdf, type Offer, type OfferInput } from "@/lib/offers";
+import { uploadAttachment } from "@/lib/attachments";
+import { BATTERY_MODELS, STATUSES, OFFER_TYPES, hasProjectName, poNumberForStatus, uploadPdf, type Offer, type OfferInput } from "@/lib/offers";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const empty = (): OfferInput => ({
-  offer_name: "", project_name: "", offer_type: "budgetary", is_alert_dismissed: false, offer_date: today(), po_date: null, customer_name: "", end_customer_name: "",
+  offer_name: "", project_name: "", offer_type: "budgetary", is_alert_dismissed: false, offer_date: today(), po_date: null, po_number: null, customer_name: "", end_customer_name: "",
   battery_models: [{ model: "24UP160", quantity: 1 }], total_amount: 0, notes: "",
-  country: "", region: "", status: "Offerta inviata", pdf_url: null, exclude_from_metrics: false, validity_date: null,
+  country: "", region: "", status: "Offerta inviata", pdf_url: null, project_files: [], exclude_from_metrics: false, validity_date: null,
 });
 
 export function OfferForm({ offer, onDone }: { offer?: Offer; onDone?: () => void }) {
   const qc = useQueryClient();
-  const [v, setV] = useState<OfferInput>(() => (offer ? { ...offer } : empty()));
+  const [v, setV] = useState<OfferInput>(() => (offer ? { ...offer, project_files: [...offer.project_files] } : empty()));
   const [file, setFile] = useState<File | null>(null);
+  const [projectFiles, setProjectFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
   const set = <K extends keyof OfferInput>(k: K, val: OfferInput[K]) => setV((p) => ({ ...p, [k]: val }));
 
@@ -33,9 +36,15 @@ export function OfferForm({ offer, onDone }: { offer?: Offer; onDone?: () => voi
     setSaving(true);
     try {
       const pdf_url = file ? await uploadPdf(file) : v.pdf_url;
+      const uploadedProjectFiles = await Promise.all(projectFiles.map(async (projectFile) => ({
+        name: projectFile.name,
+        url: await uploadAttachment(projectFile, "offer-project-files"),
+      })));
       const payload = {
         ...v, pdf_url,
         po_date: v.status === "Ordinato" ? v.po_date || null : null,
+        po_number: poNumberForStatus(v.status, v.po_number),
+        project_files: [...v.project_files, ...uploadedProjectFiles],
         battery_models: v.battery_models.filter((b) => b.model && b.quantity > 0),
         total_amount: Number(v.total_amount) || 0,
       };
@@ -45,7 +54,7 @@ export function OfferForm({ offer, onDone }: { offer?: Offer; onDone?: () => voi
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ["offers"] });
       toast.success(offer ? "Offerta aggiornata" : "Offerta salvata");
-      if (!offer) { setV(empty()); setFile(null); (e.target as HTMLFormElement).reset(); }
+      if (!offer) { setV(empty()); setFile(null); setProjectFiles([]); (e.target as HTMLFormElement).reset(); }
       onDone?.();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Salvataggio non riuscito");
@@ -76,7 +85,10 @@ export function OfferForm({ offer, onDone }: { offer?: Offer; onDone?: () => voi
             <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
           </Select>
         ))}
-        {v.status === "Ordinato" && field("Data ricezione PO", <Input type="date" value={v.po_date ?? ""} onChange={(e) => set("po_date", e.target.value || null)} />)}
+        {v.status === "Ordinato" && <>
+          {field("Data ricezione PO", <Input type="date" value={v.po_date ?? ""} onChange={(e) => set("po_date", e.target.value || null)} />)}
+          {field("Numero PO", <Input value={v.po_number ?? ""} onChange={(e) => set("po_number", e.target.value || null)} placeholder="Es. PO-2026-001" />)}
+        </>}
         {field("Cliente", <CustomerPicker value={v.customer_name} onChange={(c) => set("customer_name", c)} />)}
         {field("Cliente finale", <Input value={v.end_customer_name} onChange={(e) => set("end_customer_name", e.target.value)} />)}
         {field("Paese", <Input value={v.country} onChange={(e) => set("country", e.target.value)} />)}
@@ -120,6 +132,8 @@ export function OfferForm({ offer, onDone }: { offer?: Offer; onDone?: () => voi
           <input type="file" accept="application/pdf" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
       </div>
+
+      <ProjectFilesInput files={v.project_files} pendingFiles={projectFiles} onFilesChange={(files) => set("project_files", files)} onPendingChange={setProjectFiles} />
 
       <Button type="submit" disabled={saving} className="w-full sm:w-auto">
         {saving ? "Salvataggio…" : offer ? "Aggiorna offerta" : "Salva offerta"}

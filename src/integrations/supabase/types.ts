@@ -18,32 +18,45 @@ export type Database = {
         Row: {
           address: string
           company_name: string
-          contacts: Json
+          contacts: NonNullable<Json>
           created_at: string
+          customer_conditions: NonNullable<Json>
+          customer_type: string | null
           id: string
-          notes_history: Json
+          notes_history: NonNullable<Json>
+          pricelist_data: NonNullable<Json>
+          pricelist_notes: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string
           company_name: string
-          contacts?: Json
+          contacts?: NonNullable<Json>
           created_at?: string
+          customer_conditions?: NonNullable<Json>
+          customer_type?: string | null
           id?: string
-          notes_history?: Json
+          notes_history?: NonNullable<Json>
+          pricelist_data?: NonNullable<Json>
+          pricelist_notes?: string | null
         }
         Update: {
           address?: string
           company_name?: string
-          contacts?: Json
+          contacts?: NonNullable<Json>
           created_at?: string
+          customer_conditions?: NonNullable<Json>
+          customer_type?: string | null
           id?: string
-          notes_history?: Json
+          notes_history?: NonNullable<Json>
+          pricelist_data?: NonNullable<Json>
+          pricelist_notes?: string | null
         }
         Relationships: []
       }
       offers: {
         Row: {
-          battery_models: Json
+          battery_models: NonNullable<Json>
           country: string
           created_at: string
           customer_name: string
@@ -57,14 +70,17 @@ export type Database = {
           offer_type: string
           pdf_url: string | null
           po_date: string | null
+          po_number: string | null
+          project_files: NonNullable<Json>
           project_name: string
           region: string
           status: string
           total_amount: number
           validity_date: string | null
         }
+        ComputedFields: never
         Insert: {
-          battery_models?: Json
+          battery_models?: NonNullable<Json>
           country?: string
           created_at?: string
           customer_name?: string
@@ -78,6 +94,8 @@ export type Database = {
           offer_type?: string
           pdf_url?: string | null
           po_date?: string | null
+          po_number?: string | null
+          project_files?: NonNullable<Json>
           project_name?: string
           region?: string
           status?: string
@@ -85,7 +103,7 @@ export type Database = {
           validity_date?: string | null
         }
         Update: {
-          battery_models?: Json
+          battery_models?: NonNullable<Json>
           country?: string
           created_at?: string
           customer_name?: string
@@ -99,6 +117,8 @@ export type Database = {
           offer_type?: string
           pdf_url?: string | null
           po_date?: string | null
+          po_number?: string | null
+          project_files?: NonNullable<Json>
           project_name?: string
           region?: string
           status?: string
@@ -113,7 +133,7 @@ export type Database = {
           created_at: string
           end_customer_name: string
           id: string
-          involved_companies: Json
+          involved_companies: NonNullable<Json>
           notes: string
           project_name: string
           specifications_file_name: string | null
@@ -121,14 +141,16 @@ export type Database = {
           specifications_text: string
           start_date: string
           status: string
+          submitted_offers: NonNullable<Json>
           winning_company: string | null
         }
+        ComputedFields: never
         Insert: {
           country?: string
           created_at?: string
           end_customer_name?: string
           id?: string
-          involved_companies?: Json
+          involved_companies?: NonNullable<Json>
           notes?: string
           project_name: string
           specifications_file_name?: string | null
@@ -136,6 +158,7 @@ export type Database = {
           specifications_text?: string
           start_date?: string
           status?: string
+          submitted_offers?: NonNullable<Json>
           winning_company?: string | null
         }
         Update: {
@@ -143,7 +166,7 @@ export type Database = {
           created_at?: string
           end_customer_name?: string
           id?: string
-          involved_companies?: Json
+          involved_companies?: NonNullable<Json>
           notes?: string
           project_name?: string
           specifications_file_name?: string | null
@@ -151,6 +174,7 @@ export type Database = {
           specifications_text?: string
           start_date?: string
           status?: string
+          submitted_offers?: NonNullable<Json>
           winning_company?: string | null
         }
         Relationships: []

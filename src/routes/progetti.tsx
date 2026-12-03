@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -58,7 +58,7 @@ function ProjectsPage() {
       <TableBody>
         {rows.length === 0 && <TableRow><TableCell colSpan={7} className="py-8 text-center text-muted-foreground">{isLoading ? "Caricamento…" : "Nessun progetto trovato."}</TableCell></TableRow>}
         {rows.map((p) => <TableRow key={p.id}>
-          <TableCell className="font-medium">{p.project_name}</TableCell><TableCell>{p.end_customer_name || "—"}</TableCell><TableCell>{p.country || "—"}</TableCell>
+          <TableCell className="font-medium"><Link to="/progetti/$id" params={{ id: p.id }} className="text-primary hover:underline">{p.project_name}</Link></TableCell><TableCell>{p.end_customer_name || "—"}</TableCell><TableCell>{p.country || "—"}</TableCell>
           <TableCell><ul className="space-y-1">{p.involved_companies.map((name, i) => <li key={i}>{name}</li>)}</ul>{p.involved_companies.length === 0 && "—"}</TableCell>
           <TableCell><Badge variant={p.status === "Completato" ? "default" : p.status === "RFQ" ? "secondary" : "outline"}>{p.status}</Badge>{p.status === "Completato" && p.winning_company && <p className="mt-1 text-xs text-muted-foreground">{p.winning_company}</p>}</TableCell>
           <TableCell>{p.start_date}</TableCell>

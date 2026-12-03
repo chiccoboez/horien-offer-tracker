@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PROJECT_STATUSES, projectPayload, filterProjects, type ProjectInput, type Project } from "./projects";
 
-const input: ProjectInput = { start_date: "2026-11-23", project_name: " Plant ", end_customer_name: "End client", involved_companies: [" ACME ", "", "  ", "Beta"], country: "Italy", specifications_text: "Specs", specifications_file_url: null, specifications_file_name: null, notes: "Notes", status: "FEED", winning_company: "ACME" };
+const input: ProjectInput = { start_date: "2026-11-23", project_name: " Plant ", end_customer_name: "End client", involved_companies: [" ACME ", "", "  ", "Beta"], country: "Italy", specifications_text: "Specs", specifications_file_url: null, specifications_file_name: null, notes: "Notes", status: "FEED", winning_company: "ACME", submitted_offers: [] };
 describe("projects", () => {
   it("offers exactly the three required statuses", () => { expect(PROJECT_STATUSES).toEqual(["FEED", "RFQ", "Completato"]); });
   it("saves winning company only for Completato", () => {

@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { createCustomer, updateCustomer, emptyContact, type Customer, type CustomerInput } from "@/lib/customers";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { createCustomer, updateCustomer, emptyContact, CUSTOMER_TYPES, type Customer, type CustomerInput, type CustomerType } from "@/lib/customers";
 
 export function CustomerForm({ initialName = "", customer, onDone }: { initialName?: string; customer?: Customer; onDone?: (companyName: string) => void }) {
   const qc = useQueryClient();
   const [v, setV] = useState<CustomerInput>(customer
-    ? { company_name: customer.company_name, address: customer.address, contacts: customer.contacts.length ? customer.contacts.map((c) => ({ ...emptyContact(), ...c })) : [emptyContact()] }
-    : { company_name: initialName, address: "", contacts: [emptyContact()] });
+    ? { company_name: customer.company_name, address: customer.address, customer_type: customer.customer_type, contacts: customer.contacts.length ? customer.contacts.map((c) => ({ ...emptyContact(), ...c })) : [emptyContact()] }
+    : { company_name: initialName, address: "", customer_type: null, contacts: [emptyContact()] });
   const [saving, setSaving] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -35,8 +36,11 @@ export function CustomerForm({ initialName = "", customer, onDone }: { initialNa
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div className="space-y-1.5"><Label>Ragione sociale *</Label><Input value={v.company_name} onChange={(e) => setV({ ...v, company_name: e.target.value })} /></div>
-      <div className="space-y-1.5"><Label>Indirizzo</Label><Textarea rows={2} value={v.address} onChange={(e) => setV({ ...v, address: e.target.value })} /></div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5"><Label htmlFor="customer-company">Ragione sociale *</Label><Input id="customer-company" value={v.company_name} onChange={(e) => setV({ ...v, company_name: e.target.value })} /></div>
+        <div className="space-y-1.5"><Label htmlFor="customer-type">Tipo di cliente</Label><Select value={v.customer_type ?? "none"} onValueChange={(value) => setV({ ...v, customer_type: value === "none" ? null : value as CustomerType })}><SelectTrigger id="customer-type"><SelectValue placeholder="Seleziona tipo" /></SelectTrigger><SelectContent><SelectItem value="none">Non specificato</SelectItem>{CUSTOMER_TYPES.map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent></Select></div>
+      </div>
+      <div className="space-y-1.5"><Label htmlFor="customer-address">Indirizzo</Label><Textarea id="customer-address" rows={2} value={v.address} onChange={(e) => setV({ ...v, address: e.target.value })} /></div>
       <div className="space-y-2">
         <Label>Referenti</Label>
         {v.contacts.map((c, i) => (

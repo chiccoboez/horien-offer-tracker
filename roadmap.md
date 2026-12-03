@@ -16,3 +16,10 @@
 - [x] Add customer notes with individual editing, deletion and attachments.
 - [x] Add Progetti with search, status filters, CRUD and conditional winning company.
 - [x] Verify storage reuse, persistence, existing pages and mobile layouts.
+
+# Submitted offers, PO numbers, project files and customer pricelists
+- [ ] Add safe project submitted offers, offer PO/project-file fields and customer commercial fields.
+- [ ] Build submitted-offer management in project create/edit and detail views.
+- [ ] Add conditional PO number, PO search and multiple project-file management to offers.
+- [ ] Add customer type and tabbed pricelist, conditions and pricelist notes.
+- [ ] Test data rules and verify create/edit/search/upload flows without changing existing records.

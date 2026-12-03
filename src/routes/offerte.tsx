@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { OfferForm } from "@/components/OfferForm";
-import { BATTERY_MODELS, STATUSES, eur, offersQuery, openPdf, toCsv, totalQty, type Offer } from "@/lib/offers";
+import { BATTERY_MODELS, STATUSES, eur, offerMatchesSearch, offersQuery, openPdf, toCsv, totalQty, type Offer } from "@/lib/offers";
 
 export const Route = createFileRoute("/offerte")({
   head: () => ({
@@ -49,8 +49,7 @@ function OffersPage() {
     if (status !== ALL && o.status !== status) return false;
     if (model !== ALL && !o.battery_models.some((b) => b.model === model)) return false;
     if (region !== ALL && o.region !== region) return false;
-    const s = q.toLowerCase();
-    return !s || [o.customer_name, o.end_customer_name, o.country, o.offer_name, o.project_name].some((f) => f.toLowerCase().includes(s));
+    return offerMatchesSearch(o, q);
   });
 
   function exportCsv() {
@@ -83,7 +82,7 @@ function OffersPage() {
       <div className="flex flex-wrap gap-3">
         <div className="relative min-w-60 flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Cerca cliente, cliente finale, paese, offerta, progetto…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input className="pl-9" placeholder="Cerca cliente, offerta, progetto, numero PO…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <Filter value={status} onChange={setStatus} placeholder="Stato" options={[...STATUSES]} />
         <Filter value={model} onChange={setModel} placeholder="Modello" options={[...BATTERY_MODELS]} />
