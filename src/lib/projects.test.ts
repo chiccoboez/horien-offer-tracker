@@ -15,4 +15,8 @@ describe("projects", () => {
     expect(filterProjects(rows, "acme", "RFQ").map((p) => p.id)).toEqual(["b"]);
     expect(filterProjects(rows, "missing", "all")).toEqual([]);
   });
+  it("preserves each submitted company's amount and optional PDF", () => {
+    const submitted = { id: "sub-1", company_name: " ACME ", total_amount: 12500.50, pdf_url: "project-submitted-offers/offer.pdf", pdf_name: "offer.pdf" };
+    expect(projectPayload({ ...input, submitted_offers: [submitted] }).submitted_offers).toEqual([{ ...submitted, company_name: "ACME" }]);
+  });
 });

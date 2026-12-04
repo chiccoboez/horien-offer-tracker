@@ -36,8 +36,7 @@ function ProjectDetail() {
       <Badge variant={project.status === "Completato" ? "default" : project.status === "RFQ" ? "secondary" : "outline"}>{project.status}</Badge>
     </div>
     <Card>
-      <CardHeader><CardTitle>Offerte presentate</CardTitle></CardHeader>
-      <CardContent><SubmittedOffersEditor offers={project.submitted_offers} companies={project.involved_companies} onChange={async (offers) => {
+      <CardContent className="pt-6"><SubmittedOffersEditor offers={project.submitted_offers} companies={project.involved_companies} onChange={async (offers) => {
         await saveSubmittedOffers(project.id, offers);
         await qc.invalidateQueries({ queryKey: ["projects"] });
         toast.success("Offerte presentate aggiornate");

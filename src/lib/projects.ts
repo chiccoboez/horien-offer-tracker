@@ -23,15 +23,15 @@ export function readSubmittedOffers(value: unknown): SubmittedOffer[] {
   return value.flatMap((entry, index) => {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) return [];
     const row = entry as Record<string, unknown>;
-    const companyName = typeof row.company_name === "string" ? row.company_name.trim() : "";
+    const companyName = typeof row["company_name"] === "string" ? row["company_name"].trim() : "";
     if (!companyName) return [];
-    const amount = Number(row.total_amount);
+    const amount = Number(row["total_amount"]);
     return [{
-      id: typeof row.id === "string" && row.id ? row.id : `legacy-${index}`,
+      id: typeof row["id"] === "string" && row["id"] ? row["id"] : `legacy-${index}`,
       company_name: companyName,
       total_amount: Number.isFinite(amount) && amount >= 0 ? amount : 0,
-      pdf_url: typeof row.pdf_url === "string" && row.pdf_url ? row.pdf_url : null,
-      pdf_name: typeof row.pdf_name === "string" && row.pdf_name ? row.pdf_name : null,
+      pdf_url: typeof row["pdf_url"] === "string" && row["pdf_url"] ? row["pdf_url"] : null,
+      pdf_name: typeof row["pdf_name"] === "string" && row["pdf_name"] ? row["pdf_name"] : null,
     }];
   });
 }

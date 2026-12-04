@@ -50,8 +50,8 @@ export function readProjectFiles(value: unknown): ProjectFile[] {
   return value.flatMap((entry) => {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) return [];
     const row = entry as Record<string, unknown>;
-    return typeof row.name === "string" && row.name && typeof row.url === "string" && row.url
-      ? [{ name: row.name, url: row.url }]
+    return typeof row["name"] === "string" && row["name"] && typeof row["url"] === "string" && row["url"]
+      ? [{ name: row["name"], url: row["url"] }]
       : [];
   });
 }

@@ -88,9 +88,9 @@ export function readCustomerConditions(value: unknown): CustomerConditions {
   if (!value || typeof value !== "object" || Array.isArray(value)) return emptyConditions();
   const row = value as Record<string, unknown>;
   return {
-    delivery: typeof row.delivery === "string" ? row.delivery : "",
-    payment_terms: typeof row.payment_terms === "string" ? row.payment_terms : "",
-    warranty: typeof row.warranty === "string" ? row.warranty : "",
+    delivery: typeof row["delivery"] === "string" ? row["delivery"] : "",
+    payment_terms: typeof row["payment_terms"] === "string" ? row["payment_terms"] : "",
+    warranty: typeof row["warranty"] === "string" ? row["warranty"] : "",
   };
 }
 

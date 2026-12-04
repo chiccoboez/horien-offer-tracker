@@ -107,6 +107,19 @@ describe("offer rules", () => {
   });
 });
 
+describe("PO number and project files", () => {
+  it("keeps a PO number only for ordered offers", () => {
+    expect(poNumberForStatus("Ordinato", " PO-123 ")).toBe("PO-123");
+    expect(poNumberForStatus("Offerta inviata", "PO-123")).toBeNull();
+    expect(poNumberForStatus("perso", "PO-123")).toBeNull();
+  });
+  it("finds an offer by its hidden PO number", () => {
+    const ordered = offer({ status: "Ordinato", po_number: "PO-2026-987" });
+    expect(offerMatchesSearch(ordered, "2026-987")).toBe(true);
+    expect(offerMatchesSearch(ordered, "missing-po")).toBe(false);
+  });
+});
+
 describe("exclude_from_metrics", () => {
   it("ignores excluded offers in dashboard metrics and history", () => {
     const now = new Date("2026-11-17T12:00:00Z");

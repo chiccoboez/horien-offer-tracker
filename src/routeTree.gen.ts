@@ -15,6 +15,7 @@ import { Route as ProgettiRouteImport } from './routes/progetti'
 import { Route as StatisticheRouteImport } from './routes/statistiche'
 import { Route as ClientiIndexRouteImport } from './routes/clienti/index'
 import { Route as ClientiIdRouteImport } from './routes/clienti/$id'
+import { Route as ProgettiIndexRouteImport } from './routes/progetti/index'
 import { Route as ProgettiIdRouteImport } from './routes/progetti/$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const ClientiIdRoute = ClientiIdRouteImport.update({
   path: '/clienti/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProgettiIndexRoute = ProgettiIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProgettiRoute,
+} as any)
 const ProgettiIdRoute = ProgettiIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -61,15 +67,16 @@ export interface FileRoutesByFullPath {
   '/clienti/$id': typeof ClientiIdRoute
   '/progetti/$id': typeof ProgettiIdRoute
   '/clienti/': typeof ClientiIndexRoute
+  '/progetti/': typeof ProgettiIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/offerte': typeof OfferteRoute
-  '/progetti': typeof ProgettiRouteWithChildren
   '/statistiche': typeof StatisticheRoute
   '/clienti/$id': typeof ClientiIdRoute
   '/progetti/$id': typeof ProgettiIdRoute
   '/clienti': typeof ClientiIndexRoute
+  '/progetti': typeof ProgettiIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +87,7 @@ export interface FileRoutesById {
   '/clienti/$id': typeof ClientiIdRoute
   '/progetti/$id': typeof ProgettiIdRoute
   '/clienti/': typeof ClientiIndexRoute
+  '/progetti/': typeof ProgettiIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,15 +99,16 @@ export interface FileRouteTypes {
     | '/clienti/$id'
     | '/progetti/$id'
     | '/clienti/'
+    | '/progetti/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/offerte'
-    | '/progetti'
     | '/statistiche'
     | '/clienti/$id'
     | '/progetti/$id'
     | '/clienti'
+    | '/progetti'
   id:
     | '__root__'
     | '/'
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/clienti/$id'
     | '/progetti/$id'
     | '/clienti/'
+    | '/progetti/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -164,6 +174,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClientiIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/progetti/': {
+      id: '/progetti/'
+      path: '/'
+      fullPath: '/progetti/'
+      preLoaderRoute: typeof ProgettiIndexRouteImport
+      parentRoute: typeof ProgettiRoute
+    }
     '/progetti/$id': {
       id: '/progetti/$id'
       path: '/$id'
@@ -176,10 +193,12 @@ declare module '@tanstack/react-router' {
 
 interface ProgettiRouteChildren {
   ProgettiIdRoute: typeof ProgettiIdRoute
+  ProgettiIndexRoute: typeof ProgettiIndexRoute
 }
 
 const ProgettiRouteChildren: ProgettiRouteChildren = {
   ProgettiIdRoute: ProgettiIdRoute,
+  ProgettiIndexRoute: ProgettiIndexRoute,
 }
 
 const ProgettiRouteWithChildren = ProgettiRoute._addFileChildren(

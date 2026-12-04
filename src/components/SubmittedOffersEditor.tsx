@@ -29,8 +29,8 @@ export function SubmittedOffersEditor({ offers, companies, onChange }: {
     setEditing({ ...offer });
   }
 
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
+  async function save(e?: React.FormEvent) {
+    e?.preventDefault();
     if (!editing || busy) return;
     if (!editing.company_name) { toast.error("Seleziona l'azienda"); return; }
     setBusy(true);
@@ -76,14 +76,14 @@ export function SubmittedOffersEditor({ offers, companies, onChange }: {
     <Dialog open={!!editing} onOpenChange={(openState) => { if (!openState && !busy) { setEditing(null); setFile(null); } }}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader><DialogTitle>{offers.some((o) => o.id === editing?.id) ? "Modifica offerta presentata" : "Nuova offerta presentata"}</DialogTitle><DialogDescription>Azienda, importo e PDF facoltativo.</DialogDescription></DialogHeader>
-        {editing && <form onSubmit={save} className="space-y-4">
+        {editing && <div className="space-y-4">
           <div className="space-y-1.5"><Label htmlFor="submitted-company">Azienda *</Label><Select value={editing.company_name} onValueChange={(company_name) => setEditing({ ...editing, company_name })}><SelectTrigger id="submitted-company"><SelectValue placeholder="Seleziona azienda" /></SelectTrigger><SelectContent>{companyOptions.map((company) => <SelectItem key={company} value={company}>{company}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-1.5"><Label htmlFor="submitted-amount">Importo totale (€) *</Label><Input id="submitted-amount" type="number" min={0} step="0.01" required value={editing.total_amount} onChange={(e) => setEditing({ ...editing, total_amount: Number(e.target.value) })} /></div>
           <div className="space-y-1.5"><Label htmlFor="submitted-pdf">PDF offerta</Label><Input id="submitted-pdf" type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             {(file || editing.pdf_name) && <div className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1 break-all text-muted-foreground">{file?.name || editing.pdf_name}</span><Button type="button" variant="ghost" size="icon" aria-label="Rimuovi PDF offerta presentata" onClick={() => { setFile(null); setEditing({ ...editing, pdf_url: null, pdf_name: null }); }}><X className="h-4 w-4" /></Button></div>}
           </div>
-          <Button type="submit" disabled={busy}>{busy ? "Salvataggio…" : "Salva offerta presentata"}</Button>
-        </form>}
+          <Button type="button" disabled={busy} onClick={() => void save()}>{busy ? "Salvataggio…" : "Salva offerta presentata"}</Button>
+        </div>}
       </DialogContent>
     </Dialog>
     <AlertDialog open={!!deleting} onOpenChange={(openState) => { if (!openState && !busy) setDeleting(null); }}>

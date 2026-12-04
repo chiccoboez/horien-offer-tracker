@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <nav className="flex gap-1 overflow-x-auto p-3 md:flex-col">
           {nav.map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} activeOptions={{ exact: to !== "/clienti" }}
+            <Link key={to} to={to} activeOptions={{ exact: to === "/" }}
               className="flex items-center gap-3 whitespace-nowrap rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-sidebar-accent"
               activeProps={{ className: "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary" }}>
               <Icon className="h-4 w-4" /> {label}

@@ -18,8 +18,8 @@
 - [x] Verify storage reuse, persistence, existing pages and mobile layouts.
 
 # Submitted offers, PO numbers, project files and customer pricelists
-- [ ] Add safe project submitted offers, offer PO/project-file fields and customer commercial fields.
-- [ ] Build submitted-offer management in project create/edit and detail views.
-- [ ] Add conditional PO number, PO search and multiple project-file management to offers.
-- [ ] Add customer type and tabbed pricelist, conditions and pricelist notes.
-- [ ] Test data rules and verify create/edit/search/upload flows without changing existing records.
+- [x] Add safe project submitted offers, offer PO/project-file fields and customer commercial fields.
+- [x] Build submitted-offer management in project create/edit and detail views.
+- [x] Add conditional PO number, PO search and multiple project-file management to offers.
+- [x] Add customer type and tabbed pricelist, conditions and pricelist notes.
+- [x] Test data rules and verify create/edit/search/upload flows without changing existing records.
