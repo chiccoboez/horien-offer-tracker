@@ -1,4 +1,10 @@
 # Offer tracker updates
+## Component catalog and customer pricelist
+- [x] Add and seed independent component catalog safely.
+- [x] Add catalog navigation, grouped read view and edit/add/delete controls.
+- [x] Make pricelists read-only by default with edit/save/cancel and single SMC+Monitor price.
+- [x] Verify persistence, data preservation and desktop/mobile layouts.
+
 - [x] Add safe project, offer type and reminder fields; migrate legacy statuses without deleting data.
 - [x] Update new/edit forms, model options and offer table.
 - [x] Apply current-year, latest-project dashboard metrics and persistent reminder dismissal.

@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { cleanContacts, customerOffers, setPricelistPrice } from "./customers";
+import { cleanContacts, customerOffers, setPricelistPrice, pricelistPrice, editablePricelist, PRICELIST_SECTIONS } from "./customers";
 
 describe("customers", () => {
+  it("has one Monitor price and retains two separate Connect prices", () => {
+    const keys = PRICELIST_SECTIONS.flatMap((section) => section.items.map((item) => item.key));
+    expect(keys.filter((key) => key.startsWith("monitor.smc-monitor"))).toEqual(["monitor.smc-monitor"]);
+    expect(keys.filter((key) => key.startsWith("monitor.smc-connect"))).toEqual(["monitor.smc-connect.up-to-4", "monitor.smc-connect.over-4"]);
+  });
+  it("preserves legacy Monitor prices while preferring the single value", () => {
+    const legacy = { "monitor.smc-monitor.up-to-4": 100, "monitor.smc-monitor.over-4": 150 };
+    expect(editablePricelist(legacy)).toEqual({ ...legacy, "monitor.smc-monitor": 100 });
+    expect(pricelistPrice({ ...legacy, "monitor.smc-monitor": 0 }, "monitor.smc-monitor")).toBe(0);
+    expect(pricelistPrice({ "monitor.smc-monitor.over-4": 150 }, "monitor.smc-monitor")).toBe(150);
+    expect(legacy).toEqual({ "monitor.smc-monitor.up-to-4": 100, "monitor.smc-monitor.over-4": 150 });
+  });
+  it("clears a single Monitor price without restoring legacy split values", () => {
+    expect(pricelistPrice(setPricelistPrice({ "monitor.smc-monitor": 100, "monitor.smc-monitor.up-to-4": 100 }, "monitor.smc-monitor", ""), "monitor.smc-monitor")).toBeUndefined();
+  });
   it("lists only offers with the exact company name, newest first", () => {
     const offers = [
       { customer_name: "ACME", offer_date: "2026-01-01" },

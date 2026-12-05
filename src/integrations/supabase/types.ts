@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      component_codes: {
+        Row: {
+          code: string
+          created_at: string
+          family: string
+          id: string
+          product_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          family: string
+          id?: string
+          product_name: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          family?: string
+          id?: string
+          product_name?: string
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           address: string

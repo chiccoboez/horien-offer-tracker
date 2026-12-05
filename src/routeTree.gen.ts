@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CodiciComponentiRouteImport } from './routes/codici-componenti'
 import { Route as OfferteRouteImport } from './routes/offerte'
 import { Route as ProgettiRouteImport } from './routes/progetti'
 import { Route as StatisticheRouteImport } from './routes/statistiche'
@@ -21,6 +22,11 @@ import { Route as ProgettiIdRouteImport } from './routes/progetti/$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodiciComponentiRoute = CodiciComponentiRouteImport.update({
+  id: '/codici-componenti',
+  path: '/codici-componenti',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OfferteRoute = OfferteRouteImport.update({
@@ -61,6 +67,7 @@ const ProgettiIdRoute = ProgettiIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/codici-componenti': typeof CodiciComponentiRoute
   '/offerte': typeof OfferteRoute
   '/progetti': typeof ProgettiRouteWithChildren
   '/statistiche': typeof StatisticheRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/codici-componenti': typeof CodiciComponentiRoute
   '/offerte': typeof OfferteRoute
   '/statistiche': typeof StatisticheRoute
   '/clienti/$id': typeof ClientiIdRoute
@@ -81,6 +89,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/codici-componenti': typeof CodiciComponentiRoute
   '/offerte': typeof OfferteRoute
   '/progetti': typeof ProgettiRouteWithChildren
   '/statistiche': typeof StatisticheRoute
@@ -93,6 +102,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/codici-componenti'
     | '/offerte'
     | '/progetti'
     | '/statistiche'
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/codici-componenti'
     | '/offerte'
     | '/statistiche'
     | '/clienti/$id'
@@ -112,6 +123,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/codici-componenti'
     | '/offerte'
     | '/progetti'
     | '/statistiche'
@@ -123,6 +135,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CodiciComponentiRoute: typeof CodiciComponentiRoute
   OfferteRoute: typeof OfferteRoute
   ProgettiRoute: typeof ProgettiRouteWithChildren
   StatisticheRoute: typeof StatisticheRoute
@@ -137,6 +150,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/codici-componenti': {
+      id: '/codici-componenti'
+      path: '/codici-componenti'
+      fullPath: '/codici-componenti'
+      preLoaderRoute: typeof CodiciComponentiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offerte': {
@@ -207,6 +227,7 @@ const ProgettiRouteWithChildren = ProgettiRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CodiciComponentiRoute: CodiciComponentiRoute,
   OfferteRoute: OfferteRoute,
   ProgettiRoute: ProgettiRouteWithChildren,
   StatisticheRoute: StatisticheRoute,

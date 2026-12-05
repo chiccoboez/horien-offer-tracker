@@ -39,3 +39,5 @@ use the editor.
 - Customer notes use an atomic, security-invoker database function to mutate only the targeted note; ordinary customer edits never write notes_history, preventing stale forms from erasing notes.
 - Projects use an independent query key and CRUD module, without links or cascading deletes to offers or customers, keeping existing CRM calculations unchanged.
 - New attachments use section-prefixed unique paths in the existing private bucket and signed view URLs; removing a note or project never deletes existing stored files, protecting offer PDFs.
+- Component codes use an independent catalog table and query key without customer/pricelist links, so catalog edits never alter CRM records.
+- Read legacy split Monitor prices through a single-price compatibility helper; retain stored legacy keys unless the user explicitly clears prices, avoiding destructive commercial-data updates.

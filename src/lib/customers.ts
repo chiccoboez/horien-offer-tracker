@@ -31,8 +31,7 @@ export const PRICELIST_SECTIONS: { title: string; items: PricelistItem[] }[] = [
     { key: "packaging.double", label: "double packaging" },
   ] },
   { title: "Monitoring", items: [
-    { key: "monitor.smc-monitor.up-to-4", label: "SMC+Monitor — Fino a 4 batterie" },
-    { key: "monitor.smc-monitor.over-4", label: "SMC+Monitor — Più di 4 batterie" },
+    { key: "monitor.smc-monitor", label: "SMC+Monitor" },
     { key: "monitor.smc-connect.up-to-4", label: "SMC+Connect — Fino a 4 batterie" },
     { key: "monitor.smc-connect.over-4", label: "SMC+Connect — Più di 4 batterie" },
     { key: "monitor.smc-hub", label: "SMC+HUB" },
@@ -64,6 +63,19 @@ export const PRICELIST_SECTIONS: { title: string; items: PricelistItem[] }[] = [
 export const emptyContact = (): Contact => ({ full_name: "", role: "", email: "", phone: "" });
 export const emptyConditions = (): CustomerConditions => ({ delivery: "", payment_terms: "", warranty: "" });
 
+/** Prefer the single price; retain legacy split entries unchanged for compatibility. */
+export function pricelistPrice(prices: PricelistData, key: string): number | undefined {
+  if (key !== "monitor.smc-monitor") return prices[key];
+  return prices[key] ?? prices["monitor.smc-monitor.up-to-4"] ?? prices["monitor.smc-monitor.over-4"];
+}
+
+export function editablePricelist(prices: PricelistData): PricelistData {
+  const next = { ...prices };
+  const monitor = pricelistPrice(prices, "monitor.smc-monitor");
+  if (monitor !== undefined) next["monitor.smc-monitor"] = monitor;
+  return next;
+}
+
 export function readPricelist(value: unknown): PricelistData {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   return Object.fromEntries(Object.entries(value).flatMap(([key, price]) => {
@@ -77,6 +89,10 @@ export function setPricelistPrice(prices: PricelistData, key: string, value: str
   const next = { ...prices };
   if (!value.trim()) {
     delete next[key];
+    if (key === "monitor.smc-monitor") {
+      delete next["monitor.smc-monitor.up-to-4"];
+      delete next["monitor.smc-monitor.over-4"];
+    }
     return next;
   }
   const amount = Number(value);
