@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      annual_targets: {
+        Row: {
+          budget: number
+          created_at: string
+          manual_forecast: number | null
+          manual_ordered: number | null
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          budget?: number
+          created_at?: string
+          manual_forecast?: number | null
+          manual_ordered?: number | null
+          year: number
+        }
+        Update: {
+          budget?: number
+          created_at?: string
+          manual_forecast?: number | null
+          manual_ordered?: number | null
+          year?: number
+        }
+        Relationships: []
+      }
       component_codes: {
         Row: {
           code: string
@@ -88,6 +113,7 @@ export type Database = {
           end_customer_name: string
           exclude_from_metrics: boolean
           id: string
+          include_in_forecast: boolean
           is_alert_dismissed: boolean
           notes: string
           offer_date: string
@@ -112,6 +138,7 @@ export type Database = {
           end_customer_name?: string
           exclude_from_metrics?: boolean
           id?: string
+          include_in_forecast?: boolean
           is_alert_dismissed?: boolean
           notes?: string
           offer_date?: string
@@ -135,6 +162,7 @@ export type Database = {
           end_customer_name?: string
           exclude_from_metrics?: boolean
           id?: string
+          include_in_forecast?: boolean
           is_alert_dismissed?: boolean
           notes?: string
           offer_date?: string

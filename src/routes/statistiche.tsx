@@ -7,6 +7,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { eur, groupByPeriod, metricOffers, offersQuery } from "@/lib/offers";
 import { offerDistribution, offersByGeography } from "@/lib/offer-distributions";
+import { AnnualSummary } from "@/components/AnnualSummary";
 import { OfferDistributionChart } from "@/components/OfferDistributionChart";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
@@ -83,6 +84,7 @@ function Stats() {
           </Table>
         </CardContent>
       </Card>
+      <AnnualSummary offers={allOffers} />
       <div className="grid gap-8 border-t pt-6 md:grid-cols-2">
         <OfferDistributionChart title="Offerte per Paese — tutti gli anni" rows={countries} />
         <OfferDistributionChart title="Offerte per cliente — tutti gli anni" rows={customers} />

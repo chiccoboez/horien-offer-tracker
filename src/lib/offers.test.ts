@@ -6,7 +6,7 @@ const offer = (changes: Partial<Offer> = {}): Offer => ({
   id: "one", offer_name: "Offer", project_name: "Project", offer_type: "budgetary", is_alert_dismissed: false,
   created_at: "2026-11-01T12:00:00Z", offer_date: "2026-11-01", po_date: null, po_number: null,
   customer_name: "", end_customer_name: "", battery_models: [{ model: "24UP160", quantity: 3 }],
-  total_amount: 100, notes: "", country: "", region: "", status: "Offerta inviata", pdf_url: null, project_files: [], exclude_from_metrics: false, validity_date: null, ...changes,
+  total_amount: 100, notes: "", country: "", region: "", status: "Offerta inviata", pdf_url: null, project_files: [], exclude_from_metrics: false, include_in_forecast: false, validity_date: null, ...changes,
 });
 describe("offer rules", () => {
   it("filters current week from Monday through Sunday using offer_date", () => {
@@ -140,5 +140,27 @@ describe("expired offer alert", () => {
     expect(isExpired({ status: "Offerta inviata", validity_date: "2026-11-23" }, now)).toBe(false);
     expect(isExpired({ status: "Ordinato", validity_date: "2026-01-01" }, now)).toBe(false);
     expect(isExpired({ status: "Offerta inviata", validity_date: "2026-01-01", is_alert_dismissed: true }, now)).toBe(false);
+  });
+});
+
+import { achievement, annualTotals } from "./offers";
+import { resolvedTotals } from "./annual-targets";
+describe("annual forecast and achievement", () => {
+  it("sums forecast and LOI+Ordinato per year, deduplicating projects and skipping excluded", () => {
+    const rows = [
+      offer({ id: "a", project_name: "P", offer_date: "2025-03-01", created_at: "2025-03-01T00:00:00Z", total_amount: 100, include_in_forecast: true, status: "Ordinato" }),
+      offer({ id: "b", project_name: "P", offer_date: "2025-04-01", created_at: "2025-04-01T00:00:00Z", total_amount: 300, include_in_forecast: true, status: "LOI" }),
+      offer({ id: "c", project_name: "Q", offer_date: "2025-05-01", total_amount: 50, include_in_forecast: true, exclude_from_metrics: true, status: "Ordinato" }),
+    ];
+    expect(annualTotals(rows).get(2025)).toEqual({ forecast: 300, ordered: 300 });
+  });
+  it("shows no achievement without budget", () => {
+    expect(achievement(50, 0)).toBeNull();
+    expect(achievement(50, 200)).toBe(25);
+  });
+  it("uses manual overrides only for past years", () => {
+    const t = { year: 2024, budget: 0, manual_ordered: 999, manual_forecast: null };
+    expect(resolvedTotals(2024, 2026, { forecast: 1, ordered: 2 }, t)).toEqual({ forecast: 1, ordered: 999 });
+    expect(resolvedTotals(2026, 2026, { forecast: 1, ordered: 2 }, { ...t, year: 2026 })).toEqual({ forecast: 1, ordered: 2 });
   });
 });

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Pencil, Save, X, Eraser } from "lucide-react";
+import { Pencil, Save, X, Eraser, FileSpreadsheet, FileText } from "lucide-react";
+import { exportPricelistExcel, exportPricelistPdf } from "@/lib/pricelist-export";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -42,6 +43,8 @@ export function CustomerPricelist({ customer }: { customer: Customer }) {
       <h2 className="text-lg font-semibold">Listino Prezzi</h2>
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" disabled={!editing || saving} onClick={() => { if (!window.confirm("Svuotare tutti i prezzi del listino? Le condizioni e le note restano invariate.")) return; setV((current) => ({ ...current, pricelist_data: {} })); }}><Eraser className="h-4 w-4" />Svuota listino</Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => exportPricelistExcel(customer).catch(() => toast.error("Esportazione Excel non riuscita"))}><FileSpreadsheet className="h-4 w-4" />Esporta Excel</Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => exportPricelistPdf(customer).catch(() => toast.error("Esportazione PDF non riuscita"))}><FileText className="h-4 w-4" />Esporta PDF</Button>
         {!editing && <Button type="button" variant="outline" size="sm" onClick={beginEdit}><Pencil className="h-4 w-4" />Modifica</Button>}
       </div>
     </div>

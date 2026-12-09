@@ -50,6 +50,13 @@
       "when": 1796470657806,
       "tag": "0006_create_component_codes_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796825484269,
+      "tag": "0007_forecast_and_annual_targets",
+      "breakpoints": true
     }
   ]
 }
