@@ -41,3 +41,6 @@ use the editor.
 - New attachments use section-prefixed unique paths in the existing private bucket and signed view URLs; removing a note or project never deletes existing stored files, protecting offer PDFs.
 - Component codes use an independent catalog table and query key without customer/pricelist links, so catalog edits never alter CRM records.
 - Read legacy split Monitor prices through a single-price compatibility helper; retain stored legacy keys unless the user explicitly clears prices, avoiding destructive commercial-data updates.
+- Login is a frontend-only gate (fixed credentials, localStorage) per owner request; database access stays anon so existing queries and uploads keep working.
+- Annual budgets/overrides live in annual_targets keyed by year; current year totals are always computed, past years prefer stored manual values.
+- Pricelist exports load xlsx/jspdf via dynamic import inside click handlers to keep them out of SSR.
