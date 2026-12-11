@@ -112,6 +112,7 @@ export type Database = {
           customer_name: string
           end_customer_name: string
           exclude_from_metrics: boolean
+          forecast_year: number | null
           id: string
           include_in_forecast: boolean
           is_alert_dismissed: boolean
@@ -137,6 +138,7 @@ export type Database = {
           customer_name?: string
           end_customer_name?: string
           exclude_from_metrics?: boolean
+          forecast_year?: number | null
           id?: string
           include_in_forecast?: boolean
           is_alert_dismissed?: boolean
@@ -161,6 +163,7 @@ export type Database = {
           customer_name?: string
           end_customer_name?: string
           exclude_from_metrics?: boolean
+          forecast_year?: number | null
           id?: string
           include_in_forecast?: boolean
           is_alert_dismissed?: boolean

@@ -1,4 +1,19 @@
-import type { Offer } from "./offers";
+import { isOrdered, latestPerProject, metricOffers, type Offer } from "./offers";
+
+export type CustomerRevenue = { name: string; total: number; percentage: number };
+
+/** LOI+Ordinato revenue after exclusions and latest-created exact-project selection. */
+export function customerRevenue(offers: Offer[]): CustomerRevenue[] {
+  const totals = new Map<string, number>();
+  const rows = latestPerProject(metricOffers(offers)).filter(isOrdered);
+  for (const offer of rows) {
+    const name = offer.customer_name || "Non specificato";
+    totals.set(name, (totals.get(name) ?? 0) + offer.total_amount);
+  }
+  const grandTotal = rows.reduce((sum, offer) => sum + offer.total_amount, 0);
+  return [...totals].map(([name, total]) => ({ name, total, percentage: grandTotal > 0 ? total / grandTotal * 100 : 0 }))
+    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+}
 
 export type OfferDistribution = { name: string; count: number; percentage: number };
 

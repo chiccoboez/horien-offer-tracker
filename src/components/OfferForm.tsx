@@ -18,7 +18,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const empty = (): OfferInput => ({
   offer_name: "", project_name: "", offer_type: "budgetary", is_alert_dismissed: false, offer_date: today(), po_date: null, po_number: null, customer_name: "", end_customer_name: "",
   battery_models: [{ model: "24UP160", quantity: 1 }], total_amount: 0, notes: "",
-  country: "", region: "", status: "Offerta inviata", pdf_url: null, project_files: [], exclude_from_metrics: false, include_in_forecast: false, validity_date: null,
+  country: "", region: "", status: "Offerta inviata", pdf_url: null, project_files: [], exclude_from_metrics: false, include_in_forecast: false, forecast_year: null, validity_date: null,
 });
 
 export function OfferForm({ offer, onDone }: { offer?: Offer; onDone?: () => void }) {
@@ -47,6 +47,7 @@ export function OfferForm({ offer, onDone }: { offer?: Offer; onDone?: () => voi
         project_files: [...v.project_files, ...uploadedProjectFiles],
         battery_models: v.battery_models.filter((b) => b.model && b.quantity > 0),
         total_amount: Number(v.total_amount) || 0,
+        forecast_year: v.include_in_forecast ? v.forecast_year ?? Number(v.offer_date.slice(0, 4)) : null,
       };
       const { error } = offer
         ? await supabase.from("offers").update(payload).eq("id", offer.id)
@@ -121,9 +122,18 @@ export function OfferForm({ offer, onDone }: { offer?: Offer; onDone?: () => voi
         <Switch id="exclude_from_metrics" checked={v.exclude_from_metrics} onCheckedChange={(c) => set("exclude_from_metrics", c)} />
         <Label htmlFor="exclude_from_metrics">Non includere nei calcoli</Label>
       </div>
-      <div className="flex items-center gap-3">
-        <Switch id="include_in_forecast" checked={v.include_in_forecast} onCheckedChange={(c) => set("include_in_forecast", c)} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Switch id="include_in_forecast" checked={v.include_in_forecast} onCheckedChange={(c) => {
+          setV((current) => ({ ...current, include_in_forecast: c, forecast_year: c ? current.forecast_year ?? Number(current.offer_date.slice(0, 4)) : null }));
+        }} />
         <Label htmlFor="include_in_forecast">Inserisci a forecast</Label>
+        {v.include_in_forecast && <div className="flex items-center gap-2">
+          <Label htmlFor="forecast_year" className="text-muted-foreground">Anno Forecast</Label>
+          <Select value={String(v.forecast_year ?? Number(v.offer_date.slice(0, 4)))} onValueChange={(year) => set("forecast_year", Number(year))}>
+            <SelectTrigger id="forecast_year" className="w-28"><SelectValue /></SelectTrigger>
+            <SelectContent>{[...new Set([...Array.from({ length: 7 }, (_, i) => 2024 + i), v.forecast_year].filter((year): year is number => year !== null))].sort((a, b) => a - b).map((year) => <SelectItem key={year} value={String(year)}>{year}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>}
       </div>
 
       {field("Note", <Textarea rows={3} value={v.notes} onChange={(e) => set("notes", e.target.value)} />)}

@@ -6,7 +6,7 @@ const offer = (changes: Partial<Offer> = {}): Offer => ({
   id: "one", offer_name: "Offer", project_name: "Project", offer_type: "budgetary", is_alert_dismissed: false,
   created_at: "2026-11-01T12:00:00Z", offer_date: "2026-11-01", po_date: null, po_number: null,
   customer_name: "", end_customer_name: "", battery_models: [{ model: "24UP160", quantity: 3 }],
-  total_amount: 100, notes: "", country: "", region: "", status: "Offerta inviata", pdf_url: null, project_files: [], exclude_from_metrics: false, include_in_forecast: false, validity_date: null, ...changes,
+  total_amount: 100, notes: "", country: "", region: "", status: "Offerta inviata", pdf_url: null, project_files: [], exclude_from_metrics: false, include_in_forecast: false, forecast_year: null, validity_date: null, ...changes,
 });
 describe("offer rules", () => {
   it("filters current week from Monday through Sunday using offer_date", () => {
@@ -154,6 +154,24 @@ describe("annual forecast and achievement", () => {
     ];
     expect(annualTotals(rows).get(2025)).toEqual({ forecast: 300, ordered: 300 });
   });
+  it("groups forecast by forecast_year with legacy fallback while ordered stays by offer year", () => {
+    const rows = [
+      offer({ id: "future", project_name: "Future", offer_date: "2026-12-01", forecast_year: 2027, include_in_forecast: true, status: "Ordinato", total_amount: 100 }),
+      offer({ id: "legacy", project_name: "Legacy", offer_date: "2026-11-01", forecast_year: null, include_in_forecast: true, total_amount: 50 }),
+      offer({ id: "old", project_name: "Old", offer_date: "2025-01-01", forecast_year: 2026, include_in_forecast: true, total_amount: 70 }),
+    ];
+    const totals = annualTotals(rows);
+    expect(totals.get(2027)).toEqual({ forecast: 100, ordered: 0 });
+    expect(totals.get(2026)).toEqual({ forecast: 120, ordered: 100 });
+    expect(totals.get(2025)).toEqual({ forecast: 0, ordered: 0 });
+  });
+  it("deduplicates projects within the selected forecast year", () => {
+    const rows = [
+      offer({ id: "old", project_name: "P", created_at: "2026-01-01", forecast_year: 2027, include_in_forecast: true, total_amount: 100 }),
+      offer({ id: "new", project_name: "P", created_at: "2026-02-01", forecast_year: 2027, include_in_forecast: true, total_amount: 300 }),
+    ];
+    expect(annualTotals(rows).get(2027)?.forecast).toBe(300);
+  });
   it("shows no achievement without budget", () => {
     expect(achievement(50, 0)).toBeNull();
     expect(achievement(50, 200)).toBe(25);
@@ -162,5 +180,6 @@ describe("annual forecast and achievement", () => {
     const t = { year: 2024, budget: 0, manual_ordered: 999, manual_forecast: null };
     expect(resolvedTotals(2024, 2026, { forecast: 1, ordered: 2 }, t)).toEqual({ forecast: 1, ordered: 999 });
     expect(resolvedTotals(2026, 2026, { forecast: 1, ordered: 2 }, { ...t, year: 2026 })).toEqual({ forecast: 1, ordered: 2 });
+    expect(resolvedTotals(2027, 2026, { forecast: 1, ordered: 2 }, { ...t, year: 2027 })).toEqual({ forecast: 1, ordered: 2 });
   });
 });

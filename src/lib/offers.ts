@@ -42,6 +42,7 @@ export type Offer = {
   project_files: ProjectFile[];
   exclude_from_metrics: boolean;
   include_in_forecast: boolean;
+  forecast_year: number | null;
   validity_date: string | null;
 };
 export type OfferInput = Omit<Offer, "id" | "created_at">;
@@ -155,19 +156,24 @@ export function latestPerProject(offers: Offer[]) {
   return [...projects.values()];
 }
 
-/** Automatic yearly forecast and LOI+Ordinato totals, deduplicated per project within each year. */
+/** Forecast follows its selected year; LOI+Ordinato follows offer_date. Both deduplicate projects. */
 export function annualTotals(offers: Offer[]) {
-  const byYear = new Map<number, Offer[]>();
+  const forecastByYear = new Map<number, Offer[]>();
+  const orderedByYear = new Map<number, Offer[]>();
   for (const o of metricOffers(offers)) {
-    const year = Number(o.offer_date.slice(0, 4));
-    byYear.set(year, [...(byYear.get(year) ?? []), o]);
+    const offerYear = Number(o.offer_date.slice(0, 4));
+    orderedByYear.set(offerYear, [...(orderedByYear.get(offerYear) ?? []), o]);
+    if (o.include_in_forecast) {
+      const forecastYear = o.forecast_year ?? offerYear;
+      forecastByYear.set(forecastYear, [...(forecastByYear.get(forecastYear) ?? []), o]);
+    }
   }
   const result = new Map<number, { forecast: number; ordered: number }>();
-  for (const [year, rows] of byYear) {
-    const latest = latestPerProject(rows);
+  const years = new Set([...forecastByYear.keys(), ...orderedByYear.keys()]);
+  for (const year of years) {
     result.set(year, {
-      forecast: latest.filter((o) => o.include_in_forecast).reduce((s, o) => s + o.total_amount, 0),
-      ordered: latest.filter(isOrdered).reduce((s, o) => s + o.total_amount, 0),
+      forecast: latestPerProject(forecastByYear.get(year) ?? []).reduce((s, o) => s + o.total_amount, 0),
+      ordered: latestPerProject(orderedByYear.get(year) ?? []).filter(isOrdered).reduce((s, o) => s + o.total_amount, 0),
     });
   }
   return result;
@@ -222,12 +228,12 @@ export async function openPdf(path: string) {
 }
 
 export function toCsv(offers: Offer[]) {
-  const head = ["offer_name", "project_name", "offer_type", "offer_date", "po_date", "po_number", "customer_name", "end_customer_name", "battery_models", "total_amount", "country", "region", "status", "notes", "validity_date", "exclude_from_metrics", "include_in_forecast"];
+  const head = ["offer_name", "project_name", "offer_type", "offer_date", "po_date", "po_number", "customer_name", "end_customer_name", "battery_models", "total_amount", "country", "region", "status", "notes", "validity_date", "exclude_from_metrics", "include_in_forecast", "forecast_year"];
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const rows = offers.map((o) =>
     [o.offer_name, o.project_name, o.offer_type, o.offer_date, o.po_date, o.po_number, o.customer_name, o.end_customer_name,
       o.battery_models.map((b) => `${b.model} x${b.quantity}`).join("; "),
-      o.total_amount, o.country, o.region, o.status, o.notes, o.validity_date, o.exclude_from_metrics ? "si" : "no", o.include_in_forecast ? "si" : "no"].map(esc).join(","),
+      o.total_amount, o.country, o.region, o.status, o.notes, o.validity_date, o.exclude_from_metrics ? "si" : "no", o.include_in_forecast ? "si" : "no", o.forecast_year].map(esc).join(","),
   );
   return [head.join(","), ...rows].join("\n");
 }

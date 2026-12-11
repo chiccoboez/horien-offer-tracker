@@ -6,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { eur, groupByPeriod, metricOffers, offersQuery } from "@/lib/offers";
-import { offerDistribution, offersByGeography } from "@/lib/offer-distributions";
+import { customerRevenue, offerDistribution, offersByGeography } from "@/lib/offer-distributions";
 import { AnnualSummary } from "@/components/AnnualSummary";
 import { OfferDistributionChart } from "@/components/OfferDistributionChart";
+import { CustomerRevenueChart } from "@/components/CustomerRevenueChart";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export const Route = createFileRoute("/statistiche")({
@@ -36,10 +37,12 @@ function Stats() {
   const countries = offerDistribution(offers, "country");
   const customers = offerDistribution(offers, "customer_name");
   const geography = offersByGeography(offers);
+  const revenue = customerRevenue(offers);
   return (
     <div className="mx-auto max-w-6xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Statistiche</h1>
+      <h1 className="text-2xl font-bold">Statistiche</h1>
+      <AnnualSummary offers={allOffers} />
+      <div className="flex justify-end border-t pt-5">
         <Tabs value={mode} onValueChange={(v) => setMode(v as "month" | "year")}>
           <TabsList><TabsTrigger value="month">Per mese</TabsTrigger><TabsTrigger value="year">Per anno</TabsTrigger></TabsList>
         </Tabs>
@@ -84,10 +87,10 @@ function Stats() {
           </Table>
         </CardContent>
       </Card>
-      <AnnualSummary offers={allOffers} />
-      <div className="grid gap-8 border-t pt-6 md:grid-cols-2">
+      <div className="grid gap-8 border-t pt-6 md:grid-cols-2 xl:grid-cols-3">
         <OfferDistributionChart title="Offerte per Paese — tutti gli anni" rows={countries} />
         <OfferDistributionChart title="Offerte per cliente — tutti gli anni" rows={customers} />
+        <CustomerRevenueChart rows={revenue} />
       </div>
       <section className="space-y-3 border-t pt-6" aria-label="Offerte per Paese e regione">
         <h2 className="text-base font-semibold">Offerte per Paese e Città / Regione — tutti gli anni</h2>

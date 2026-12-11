@@ -19,9 +19,9 @@ export async function saveAnnualTarget(t: AnnualTarget) {
   if (error) throw error;
 }
 
-/** Current year is always automatic; past years use a manual override when one is stored. */
+/** Current and future years are automatic; past years use a manual override when one is stored. */
 export function resolvedTotals(year: number, currentYear: number, auto: { forecast: number; ordered: number } | undefined, target: AnnualTarget | undefined) {
   const a = auto ?? { forecast: 0, ordered: 0 };
-  if (year === currentYear || !target) return a;
+  if (year >= currentYear || !target) return a;
   return { forecast: target.manual_forecast ?? a.forecast, ordered: target.manual_ordered ?? a.ordered };
 }

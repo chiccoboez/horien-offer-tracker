@@ -29,3 +29,9 @@
 - [x] Add conditional PO number, PO search and multiple project-file management to offers.
 - [x] Add customer type and tabbed pricelist, conditions and pricelist notes.
 - [x] Test data rules and verify create/edit/search/upload flows without changing existing records.
+# Price-list PDF and forecast analytics
+- [x] Add optional offer forecast year and conditional forecast-year selector.
+- [x] Group forecast totals by forecast year and add customer revenue pie chart.
+- [x] Make annual summary read-only with explicit edit/save/cancel and move it above historical trends.
+- [x] Redesign price-list PDF with Horien branding, component codes, commercial terms and safe page breaks.
+- [x] Test calculations, exports, editing and existing-data preservation.

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PRICELIST_SECTIONS, emptyConditions, editablePricelist, pricelistPrice, setPricelistPrice, updateCustomerCommercial, type Customer, type CustomerCommercialInput } from "@/lib/customers";
+import { componentCodesQuery } from "@/lib/component-codes";
 
 export function CustomerPricelist({ customer }: { customer: Customer }) {
   const qc = useQueryClient();
@@ -44,7 +45,7 @@ export function CustomerPricelist({ customer }: { customer: Customer }) {
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" disabled={!editing || saving} onClick={() => { if (!window.confirm("Svuotare tutti i prezzi del listino? Le condizioni e le note restano invariate.")) return; setV((current) => ({ ...current, pricelist_data: {} })); }}><Eraser className="h-4 w-4" />Svuota listino</Button>
         <Button type="button" variant="outline" size="sm" onClick={() => exportPricelistExcel(customer).catch(() => toast.error("Esportazione Excel non riuscita"))}><FileSpreadsheet className="h-4 w-4" />Esporta Excel</Button>
-        <Button type="button" variant="outline" size="sm" onClick={() => exportPricelistPdf(customer).catch(() => toast.error("Esportazione PDF non riuscita"))}><FileText className="h-4 w-4" />Esporta PDF</Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => { void qc.fetchQuery(componentCodesQuery).then((codes) => exportPricelistPdf(customer, codes)).catch(() => toast.error("Esportazione PDF non riuscita")); }}><FileText className="h-4 w-4" />Esporta PDF</Button>
         {!editing && <Button type="button" variant="outline" size="sm" onClick={beginEdit}><Pencil className="h-4 w-4" />Modifica</Button>}
       </div>
     </div>
