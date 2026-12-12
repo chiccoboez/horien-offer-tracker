@@ -76,6 +76,7 @@ export type Database = {
           notes_history: NonNullable<Json>
           pricelist_data: NonNullable<Json>
           pricelist_notes: string | null
+          pricelist_validity: string | null
         }
         ComputedFields: never
         Insert: {
@@ -89,6 +90,7 @@ export type Database = {
           notes_history?: NonNullable<Json>
           pricelist_data?: NonNullable<Json>
           pricelist_notes?: string | null
+          pricelist_validity?: string | null
         }
         Update: {
           address?: string
@@ -101,6 +103,7 @@ export type Database = {
           notes_history?: NonNullable<Json>
           pricelist_data?: NonNullable<Json>
           pricelist_notes?: string | null
+          pricelist_validity?: string | null
         }
         Relationships: []
       }

@@ -35,3 +35,11 @@
 - [x] Make annual summary read-only with explicit edit/save/cancel and move it above historical trends.
 - [x] Redesign price-list PDF with Horien branding, component codes, commercial terms and safe page breaks.
 - [x] Test calculations, exports, editing and existing-data preservation.
+
+# Forecast safety and English exports
+- [ ] Enforce ordered-offer forecast exclusion in forms and analytics.
+- [ ] Verify dashboard forecast year selector.
+- [ ] Add confirmed annual target deletion, combined total and chart.
+- [ ] Add customer price-list validity and English fixed exports.
+- [ ] Verify tests, saving, deletion, downloads, and data preservation.
+- [ ] Resolve customer-entered export text translation choice.
